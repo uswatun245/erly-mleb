@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Pesanan & Pembayaran</title>
+    <link rel="icon" href="/mleb_foto/MLEB-logo.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+
+    <style>
+        .sidebar-button.active { background-color: #0d9488; color: white; }
+        .sidebar-button { transition: all 0.2s ease-in-out; background-color: #e2e8f0; color: #1f2937; font-weight: 500; }
+        .fade-in-card { animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .card-item:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        
+        #payment-page { transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out; }
+        .payment-accordion-content { display: none; }
+        .payment-accordion-header.active + .payment-accordion-content { display: block; }
+        .payment-accordion-header.active .fa-chevron-down { transform: rotate(180deg); }
+        .payment-accordion-header .fa-chevron-down { transition: transform 0.3s ease; }
+        .payment-option input:checked + label { border-color: #3b82f6; background-color: #eff6ff; font-weight: 600; }
+        
+        /* [BARU] Style untuk QR Code container agar rapi */
+        #qrcode-container { display: flex; justify-content: center; align-items: center; padding: 1rem; border: 1px solid #e2e8f0; border-radius: 0.5rem; margin-bottom: 1rem; }
+        #qrcode-container img { max-width: 100%; height: auto; }
+
+        .modal-base .transform { transition: transform 0.3s ease, opacity 0.3s ease; }
+
+        .form-input-bottom {
+            border: 0;
+            border-bottom: 1px solid #e2e8f0;
+            border-radius: 0;
+            padding: 0.5rem;
+        }
+        .form-input-bottom:focus {
+            outline: none;
+            box-shadow: none;
+            --tw-ring-opacity: 0;
+            border-bottom-color: #3b82f6;
+        }
+        .thumbnail-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.5rem;
+            background-color: #f7fafc;
+            border-top: 1px solid #e2e8f0;
+        }
+        .thumbnail {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            cursor: pointer;
+            border-radius: 0.25rem;
+            transition: transform 0.2s ease-in-out, border 0.2s;
+            border: 2px solid transparent;
+        }
+        .thumbnail:hover {
+            transform: scale(1.05);
+            border-color: #99f6e4;
+        }
+        .thumbnail.active {
+            border-color: #0d9488;
+            box-shadow: 0 0 5px rgba(13, 148, 136, 0.5);
+            transform: scale(1.05);
+        }
+        .card-video-preview {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+        .card-item:hover .card-video-preview {
+            opacity: 1;
+        }
+        .card-item:hover .main-image-card {
+            opacity: 0;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+    <div class="bg-[#035B71] text-white py-2 shadow-md">
+            <div class="container mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-2">
+                <div class="flex items-center gap-2">
+                    <i class="fas fa-globe text-white"></i>
+                    <small class="text-white">museumlistrikpln.com | 0821 1236 7305</small>
+                </div>
+                <div class="flex gap-4">
+                    <a href="mailto:museumlistrikpln@gmail.com" class="text-white text-lg hover-effect"
+                        aria-label="Email Museum Listrik"><i class="fas fa-envelope"></i></a>
+                    <a href="https://wa.me/082112367305" target="_blank" class="text-white text-lg hover-effect"
+                        aria-label="WhatsApp Museum Listrik"><i class="fab fa-whatsapp"></i></a>
+                    <a href="tel:082112367305" class="text-white text-lg hover-effect"
+                        aria-label="Telepon Museum Listrik"><i class="fas fa-phone"></i></a>
+                    <a href="https://www.instagram.com/museumlistrik.tmii/" target="_blank"
+                        class="text-white text-lg hover-effect" aria-label="Instagram Museum Listrik"><i
+                            class="fab fa-instagram"></i></a>
+                    <a href="https://www.tiktok.com/@plnmuseumlistrik" target="_blank"
+                        class="text-white text-lg hover-effect" aria-label="TikTok Museum Listrik"><i
+                            class="fab fa-tiktok"></i></a>
+                    <a href="https://www.youtube.com/@museumlistrikpln" target="_blank"
+                        class="text-white text-lg hover-effect" aria-label="YouTube Museum Listrik"><i
+                            class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+        </div>
+        <nav class="sticky top-0 z-50 shadow-lg" style="background: linear-gradient(to right, #00AFC1, #0D5C66);">
+            <div class="container mx-auto px-0.5 py-0.5 flex items-center justify-between">
+                <a href="/companyprofile.html" class="flex items-center gap-2 text-white font-bold text-xl">
+                    <img src="/mleb_foto/MLEB-logo.png" alt="Logo Museum Listrik dan Energi Baru Terbarukan"
+                        class="w-24 h-auto">
+                </a>
+                <div class="hidden md:flex flex-col md:flex-row md:items-center md:flex-1 w-full md:w-auto mt-4 md:mt-0"
+                    id="navbarNav">
+                    <ul class="flex flex-col md:flex-row md:ml-8 gap-3 md:gap-6 w-full md:w-auto">
+                        <li class="relative group">
+                            <a href="#"
+                                class="block py-2 px-3 text-white font-medium hover:text-yellow-300 transition duration-500">
+                                Beranda
+                            </a>
+                            <ul
+                                class="absolute bg-white text-gray-900 rounded-md shadow-lg py-2 mt-1 z-10 w-48 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 transform scale-95 group-hover:scale-100 origin-top-right">
+                                <li><a href="/index.html"
+                                        class="block py-2 px-4 hover:bg-gray-200 transition duration-200">HOME</a></li>
+                                <li><a href="/companyprofile.html"
+                                        class="block py-2 px-4 hover:bg-gray-200 transition duration-200">Tentang
+                                        Kami</a></li>
+                            </ul>
+                        </li>
+                        <li><a href="#news"
+                                class="block py-2 px-3 text-white font-medium hover:text-yellow-300 transition duration-500">News</a>
+                        </li>
+                        <li><a href="#events"
+                                class="block py-2 px-3 text-white font-medium hover:text-yellow-300 transition duration-500">Event</a>
+                        </li>
+                        <li><a href="/catalog.html"
+                                class="block py-2 px-3 text-white font-medium hover:text-yellow-300 transition duration-500">Katalog</a>
+                        </li>
+                        <li><a href="/alat_peraga.html"
+                                class="block py-2 px-3 text-white font-medium hover:text-yellow-300 transition duration-500">Alat Peraga</a>
+                        </li>
+                    </ul>
+                </div>
+                <div
+                    class="flex flex-col md:flex-row items-center gap-4 md:gap-6 ml-auto mt-4 md:mt-0 w-full md:w-auto">
+                    <form class="flex w-full md:w-auto navbar-search-form" role="search">
+                        <input
+                            class="search-input py-2 px-4 rounded-full mr-2 outline-none focus:ring-2 focus:ring-white focus:border-transparent w-full md:w-48"
+                            type="search" placeholder="Cari..." aria-label="Search">
+                        <button
+                            class="bg-white text-[#0D5C66] px-4 py-2 rounded-full font-semibold hover:bg-gray-200 transition duration-200 flex-shrink-0"
+                            type="submit">Cari</button>
+                    </form>
+                    <div class="relative group">
+                        <button
+                            class="flex items-center gap-2 text-white font-medium px-3 py-2 rounded-md hover:bg-white/10 transition duration-200"
+                            type="button" aria-expanded="false" aria-haspopup="true">
+                            <i class="fas fa-user-circle text-xl"></i> Profil
+                        </button>
+                        <ul
+                            class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-10 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 transform scale-95 group-hover:scale-100 origin-top-right">
+                            <li><a class="block px-4 py-2 text-gray-800 hover:bg-gray-100"
+                                    href="/dashboardUser.html">Dashboard</a></li>
+                            <li><a class="block px-4 py-2 text-gray-800 hover:bg-gray-100" href="/login.html">Login</a>
+                            </li>
+                            <li>
+                                <hr class="border-t border-gray-200 my-1">
+                            </li>
+                            <li><a class="block px-4 py-2 text-red-600 hover:bg-gray-100" href="#">Keluar</a></li>
+                        </ul>
+                    </div>
+                    <a href="https://web.pln.co.id/" target="_blank"
+                        class="flex items-center gap-2 text-white font-medium px-3 py-2 rounded-md hover:bg-white/10 transition duration-200">
+                        <img src="/mleb_foto/logo-pln-removebg-preview.png" alt="Logo PLN" class="w-20 h-auto">
+                    </a>
+                </div>
+            </div>
+        </nav>
+
+    <div class="flex flex-col lg:flex-row min-h-screen">
+       <aside class="bg-white p-6 lg:w-80 shadow-lg lg:fixed lg:top-[112px] lg:left-0 lg:h-[calc(100vh-112px)] lg:p-8 overflow-y-auto z-40">
+            <div id="sidebar-content" class="flex flex-col h-full text-black">
+                <h2 class="text-2xl font-bold mb-4 text-teal-800">Kategori</h2>
+                <hr class="border-t border-gray-300 mb-4">
+                <div class="mb-6 relative">
+                    <input type="text" id="searchInput" placeholder="Cari" class="w-full px-4 py-2 rounded-full bg-gray-100 text-gray-800 focus:outline-none focus:ring-2 focus:ring-teal-500 pl-10">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"><i class="fas fa-search text-gray-400"></i></div>
+                </div>
+                <button onclick="filterRooms('all')" id="filter-all" class="sidebar-button w-full px-4 py-2 mb-3 rounded-lg">Semua Penawaran</button>
+                <button onclick="filterRooms('hotel')" id="filter-hotel" class="sidebar-button w-full px-4 py-2 mb-3 rounded-lg active">Hotel</button>
+                <button onclick="filterRooms('meeting-room')" id="filter-meeting-room" class="sidebar-button w-full px-4 py-2 mb-3 rounded-lg">Meeting Room</button>
+                <button onclick="filterRooms('other-facilities')" id="filter-other-facilities" class="sidebar-button w-full px-4 py-2 mb-3 rounded-lg">Other Facilities</button>
+                <button onclick="filterRooms('programs')" id="filter-programs" class="sidebar-button w-full px-4 py-2 mb-3 rounded-lg">Program</button>
+           </div>
+       </aside>
+
+       <main class="flex-1 lg:ml-80">
+            <div id="catalog-page" class="p-4 lg:p-8">
+                <h1 id="catalog-title" class="text-3xl font-extrabold text-gray-800 mb-6">Penawaran Hotel</h1>
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6" id="roomSelectionContainer"></div>
+            </div>
+       </main>
+    </div>
+
+    <div id="payment-page" class="fixed inset-0 bg-gray-100 z-[1100] hidden opacity-0 translate-y-full overflow-y-auto">
+        <div class="container mx-auto p-4 lg:p-8">
+            <button id="back-to-catalog" class="mb-6 text-teal-600 font-semibold hover:text-teal-800">
+                <i class="fas fa-arrow-left mr-2"></i>Kembali ke Katalog
+            </button>
+            <div class="flex flex-col lg:flex-row gap-8">
+                <div class="w-full lg:w-2/3">
+                    <div class="bg-white p-6 rounded-lg shadow-md mb-6">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-4">Detail Pesanan Anda</h2>
+                        <div class="flex flex-col sm:flex-row gap-4">
+                            <img id="order-image" src="" alt="Order Image" class="w-full sm:w-40 h-32 object-cover rounded-md">
+                            <div>
+                                <h3 id="order-name" class="text-xl font-bold"></h3>
+                                <p id="order-description" class="text-gray-600 mt-1"></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-md mb-6">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-4">Tanggal Menginap</h2>
+                        <div class="flex flex-col sm:flex-row gap-4">
+                            <div class="w-full">
+                                <label for="checkin-date" class="block text-gray-700 font-medium mb-1">Check-in</label>
+                                <input type="text" id="checkin-date" class="w-full p-2 border border-gray-300 rounded-md" placeholder="Pilih tanggal">
+                            </div>
+                            <div class="w-full">
+                                <label for="checkout-date" class="block text-gray-700 font-medium mb-1">Check-out</label>
+                                <input type="text" id="checkout-date" class="w-full p-2 border border-gray-300 rounded-md" placeholder="Pilih tanggal">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-md mb-6">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-4">Data Pemesan</h2>
+                        <form id="booking-form">
+                            <div class="mb-4">
+                                <label for="fullName" class="block text-gray-700 font-medium mb-1">Nama Lengkap</label>
+                                <input type="text" id="fullName" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-teal-500" required>
+                            </div>
+                            <div class="mb-4">
+                                <label for="email" class="block text-gray-700 font-medium mb-1">Alamat Email</label>
+                                <input type="email" id="email" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-teal-500" required>
+                            </div>
+                            <div class="mb-4">
+                                <label for="phone" class="block text-gray-700 font-medium mb-1">Nomor Telepon</label>
+                                <input type="tel" id="phone" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-teal-500" required>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Tambahan: Makanan Premium -->
+        <div class="bg-white p-6 rounded-lg shadow-md mb-6">
+          <h2 class="text-xl font-bold mb-2">Pemesanan Makanan Premium</h2>
+          <div class="space-y-5">
+            <div>
+              <label for="phone" class="block text-gray-700 font-medium mb-1">Makan Pagi</label>
+              <select id="menu-pagi" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-teal-500">
+                <option value="">Pilih Menu</option>
+                <option>Menu 1</option>
+
+                
+                <option>Menu 2</option>
+                <option>Menu 3</option>
+                <option>Menu 4</option>
+                <option>Menu 5</option>
+                <option>Menu 6</option>
+                <option>Menu 7</option>
+                <option>Menu 8</option>
+                <option>Menu 9</option>
+                <option>Menu 10</option>
+                <option>Menu 11</option>
+                <option>Menu 12</option>
+              </select>
+            </div>
+            
+            
+            <div>
+              <label class="block font-medium">Makan Siang</label>
+              <select id="menu-siang" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-teal-500">
+                <option value="">Pilih Menu</option>
+                <option>Menu 1</option>
+                <option>Menu 2</option>
+                <option>Menu 3</option>
+                <option>Menu 4</option>
+                <option>Menu 5</option>
+                <option>Menu 6</option>
+                <option>Menu 7</option>
+                <option>Menu 8</option>
+                <option>Menu 9</option>
+                <option>Menu 10</option>
+                <option>Menu 11</option>
+                <option>Menu 12</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-medium">Makan Malam</label>
+              <select id="menu-malam" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-teal-500">
+                <option value="">Pilih Menu</option>
+                <option>Menu 1</option>
+                <option>Menu 2</option>
+                <option>Menu 3</option>
+                <option>Menu 4</option>
+                <option>Menu 5</option>
+                <option>Menu 6</option>
+                <option>Menu 7</option>
+                <option>Menu 8</option>
+                <option>Menu 9</option>
+                <option>Menu 10</option>
+                <option>Menu 11</option>
+                <option>Menu 12</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        
+        
+                     <div class="bg-white p-6 rounded-lg shadow-md">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-4">Permintaan Khusus (Opsional)</h2>
+                        <textarea class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-teal-500" rows="4" placeholder="Contoh: Check-in larut malam, kamar bebas asap rokok, ekstra bed."></textarea>
+                    </div>
+                </div>
+                <div class="w-full lg:w-1/3">
+                    <div class="bg-white p-6 rounded-lg shadow-md lg:sticky lg:top-8">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-4">Rincian Harga</h2>
+                        <div class="flex justify-between items-center mb-2">
+                            <p id="price-item-name" class="text-gray-700"></p>
+                            <p id="price-item-value" class="font-semibold"></p>
+                        </div>
+                        <hr class="my-3">
+                        <div class="flex justify-between items-center font-bold text-lg">
+                            <p>Total Pembayaran</p>
+                            <p id="price-total" class="text-blue-600"></p>
+                        </div>
+                        <hr class="my-4">
+                        <h2 class="text-xl font-bold text-gray-800 mb-4">Metode Pembayaran</h2>
+                        <div class="space-y-2">
+                            <div>
+                                <button class="payment-accordion-header w-full flex justify-between items-center p-3 bg-gray-100 rounded-md hover:bg-gray-200">
+                                    <span class="font-semibold">Virtual Account</span>
+                                    <i class="fas fa-chevron-down"></i>
+                                </button>
+                                <div class="payment-accordion-content p-3 space-y-2">
+                                    <div class="payment-option"><input type="radio" id="bca-va" name="payment-option" class="hidden"><label for="bca-va" class="flex items-center p-2 border-2 rounded-md cursor-pointer">BCA Virtual Account</label></div>
+                                    <div class="payment-option"><input type="radio" id="mandiri-va" name="payment-option" class="hidden"><label for="mandiri-va" class="flex items-center p-2 border-2 rounded-md cursor-pointer">Mandiri Virtual Account</label></div>
+                                </div>
+                            </div>
+                             <div>
+                                <button class="payment-accordion-header w-full flex justify-between items-center p-3 bg-gray-100 rounded-md hover:bg-gray-200">
+                                    <span class="font-semibold">QRIS</span>
+                                    <i class="fas fa-chevron-down"></i>
+                                </button>
+                                <div class="payment-accordion-content p-3 space-y-2">
+                                    <div class="payment-option"><input type="radio" id="qris" name="payment-option" class="hidden" value="qris"><label for="qris" class="flex items-center p-2 border-2 rounded-md cursor-pointer">QRIS (Semua E-Wallet & M-Banking)</label></div>
+                                </div>
+                            </div>
+                        </div>
+                        <button id="pay-now-btn" class="w-full bg-blue-600 text-white py-3 mt-6 rounded-lg font-bold text-lg hover:bg-blue-700 transition-colors">
+                            Bayar Sekarang
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="status-modal" class="modal-base fixed inset-0 bg-black bg-opacity-50 z-[1200] flex items-center justify-center hidden p-4">
+        <div class="bg-white rounded-lg shadow-xl p-8 max-w-sm w-full text-center transform scale-95 opacity-0">
+            <div id="status-icon" class="mb-4"></div>
+            <h2 id="status-title" class="text-2xl font-bold mb-2"></h2>
+            <p id="status-message" class="text-gray-600 mb-6"></p>
+            <button id="close-status-modal" class="bg-teal-600 text-white px-6 py-2 rounded-md hover:bg-teal-700">Tutup</button>
+        </div>
+    </div>
+
+    <div id="qris-modal" class="modal-base fixed inset-0 bg-black bg-opacity-70 z-[1300] flex items-center justify-center hidden p-4">
+        <div class="bg-white rounded-lg shadow-xl p-6 max-w-sm w-full text-center transform scale-95 opacity-0">
+            <h2 class="text-2xl font-bold mb-2">Scan QRIS untuk Membayar</h2>
+            <p class="text-gray-600 mb-4">Scan dengan aplikasi E-Wallet atau Mobile Banking Anda.</p>
+            <div id="qrcode-container"></div>
+            <p class="text-lg font-bold my-4">Total Pembayaran: <span id="qris-total-amount" class="text-blue-600"></span></p>
+            <p class="text-xs text-gray-500 mb-4">Ini adalah simulasi. QR Code ini tidak dapat digunakan untuk transaksi nyata.</p>
+            <div class="flex gap-4">
+                <button id="cancel-qris-btn" class="w-full bg-gray-300 text-gray-800 py-2 rounded-md hover:bg-gray-400">Batal</button>
+                <button id="confirm-payment-btn" class="w-full bg-teal-600 text-white py-2 rounded-md hover:bg-teal-700">Saya Sudah Bayar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const catalogItems = [
+            { id: 1, name: "Penginapan Listrik", description: "Penginapan dengan suasana tenang dan fasilitas lengkap. Nyaman untuk istirahat setelah berkeliling TMII, cocok bagi tamu perorangan atau keluarga kecil.", price: 400000, images: ["/catalog_img/penginapan/penginapan_listrik/RL_1.jpg", "/catalog_img/penginapan/penginapan_listrik/Wisma Listrik 14.jpg"], hoverVideo: "/vidio1.mp4", category: "hotel" },
+            { id: 2, name: "Penginapan Energi", description: "Memiliki 6 bed dengan desain modern dan fasilitas lengkap, cocok untuk tamu yang ingin kenyamanan dan kebersamaan. Berdesain modern dengan nuansa segar.", price: 975000, images: ["/catalog_img/penginapan/penginapan_energi_6_bed/Wisma Energi 1.jpg", "/catalog_img/penginapan/penginapan_energi_6_bed/Wisma Energi 2.jpg"], hoverVideo: "https://assets.mixkit.co/videos/preview/mixkit-luxury-hotel-room-5262-large.mp4", category: "hotel" },
+            { id: 3, name: "Penginapan Energi Group", description: "Diperuntukkan bagi rombongan dengan kapasitas 23 bed, ruangnya luas dan mendukung aktivitas kelompok.", price: 2875000, images: ["/catalog_img/penginapan/penginapan_energi_barak/WISMA ENERGI 9 (1).jpg", "/catalog_img/penginapan/penginapan_energi_barak/WISMA ENERGI 6.jpg"], hoverVideo: "https://assets.mixkit.co/videos/preview/mixkit-double-bed-in-a-hotel-room-5263-large.mp4", category: "hotel" },
+            { id: 4, name: "Rumah Energi Baru", description: "Penginapan bertema ramah lingkungan dengan desain unik dan edukatif. Memberikan pengalaman menginap yang nyaman dan inspiratif.", price: 950000, images: ["/catalog_img/penginapan/penginapan_energi_baru/wisma energi baru.jpg", "/catalog_img/penginapan/penginapan_energi_baru/REB 5.jpg"], hoverVideo: "https://assets.mixkit.co/videos/preview/mixkit-a-business-meeting-in-a-low-lit-room-5310-large.mp4", category: "hotel" },
+            { id: 5, name: "Ruang KWH", description: "Kapasitas Ruang: 23–35 orang, Ruangan ini nyaman untuk rapat kecil hingga menengah. Mengusung tema efisiensi energi, cocok untuk kegiatan diskusi dan presentasi.", price: 950000, images: ["catalog_img/ruangan/ruang kwh/ruang kwh 4.jpg" , "catalog_img/ruangan/ruang kwh/ruang kwh 3.jpg", "catalog_img/ruangan/ruang kwh/ruang kwh 2.jpg"], category: "meeting-room" },
+            { id: 6, name: "Ruang Tesla", description: "Kapasitas Ruang: 25–30 orang, Ruangan ini memiliki desain modern dengan nuansa teknologi dan inovasi. Cocok digunakan untuk rapat kreatif, pelatihan, maupun kegiatan diskusi interaktif.", price: 950000, images: ["catalog_img/ruangan/ruang tesla/Ruang tesla 2.jpg", "catalog_img/ruangan/ruang tesla/Ruang tesla 3.jpg"], hoverVideo: "https://assets.mixkit.co/videos/preview/mixkit-people-in-a-conference-room-5312-large.mp4", category: "meeting-room" },
+            { id: 7, name: "Ruang OHM", description: "Kapasitas Ruang: 25–30 orang, Ruangan ini bernuansa formal dan rapi. Cocok untuk pertemuan teknis dan kegiatan presentasi.", price: 950000, images: ["catalog_img/ruangan/ruang ohm/Ruang Ohm 4.jpg", "catalog_img/ruangan/ruang ohm/Ruang Ohm 5.jpg"], hoverVideo: "https://assets.mixkit.co/videos/preview/mixkit-people-in-a-conference-room-5312-large.mp4", category: "meeting-room" },
+            { id: 8, name: "Ruang Inspiring atau Explore", description: "Kapasitas Ruang: 35–45 orang, Ruangan ini didesain untuk kegiatan interaktif seperti workshop dan diskusi edukatif.", price: 1500000, images: ["catalog_img/ruangan/ruang inspiring atau explore/Ruang explore 2.jpg", "catalog_img/ruangan/ruang inspiring atau explore/Ruang explore 4.jpg"], hoverVideo: "https://assets.mixkit.co/videos/preview/mixkit-people-in-a-conference-room-5312-large.mp4", category: "meeting-room" },
+            { id: 9, name: "Ruang Volt", description: "Kapasitas Ruang: 50–100 orang, Cocok untuk seminar, pelatihan, dan acara berskala besar. Dilengkapi dengan fasilitas audiovisual lengkap.", price: 1500000, images: ["catalog_img/ruangan/ruangan volt/Ruang Volt 2.jpg","catalog_img/ruangan/ruangan volt/Ruang Volt 7.jpg"], hoverVideo: "https://assets.mixkit.co/videos/preview/mixkit-people-in-a-conference-room-5312-large.mp4", category: "meeting-room" },
+            { id: 10, name: "Taman Belakang", description: "Taman asri di bagian belakang hotel, sering digunakan untuk kegiatan luar ruangan atau sekadar tempat relaksasi tamu.", price: 375000, images: ["https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=800"], hoverVideo: "https://assets.mixkit.co/videos/preview/mixkit-man-lifting-a-heavy-barbell-4008-large.mp4", category: "other-facilities" },
+            { id: 11, name: "Lapangan Olahraga", description: "Fasilitas terbuka untuk berbagai aktivitas olahraga seperti voli dan basket, mendukung gaya hidup sehat selama menginap.", price: 750000, images: ["https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?q=80&w=800"], hoverVideo: "https://assets.mixkit.co/videos/preview/mixkit-woman-swimming-in-a-pool-seen-from-above-5093-large.mp4", category: "other-facilities" },
+            { id: 12, name: "Aktivitas Olahraga", description: "Tamu dapat menikmati berbagai kegiatan olahraga ringan yang tersedia, mulai dari senam pagi hingga permainan kelompok yang seru dan menyegarkan.", price: 100000, images: ["https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=800"], hoverVideo: "https://assets.mixkit.co/videos/preview/mixkit-man-lifting-a-heavy-barbell-4008-large.mp4", category: "other-facilities" },
+            { id: 13, name: "Selasar Faraday", description: "Koridor luas yang menghubungkan beberapa area hotel, sering digunakan untuk kegiatan pameran, istirahat santai, atau spot foto bertema energi.", price: 1150000, images: ["https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?q=80&w=800"], hoverVideo: "https://assets.mixkit.co/videos/preview/mixkit-woman-swimming-in-a-pool-seen-from-above-5093-large.mp4", category: "other-facilities" },
+            { id: 14, name: "Ruang Studio", description: "Ruang multifungsi yang bisa digunakan untuk pelatihan, rekaman, atau dokumentasi kegiatan. Dilengkapi fasilitas dasar untuk kebutuhan audio dan visual.", price: 650000, images: ["https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=800"], hoverVideo: "https://assets.mixkit.co/videos/preview/mixkit-man-lifting-a-heavy-barbell-4008-large.mp4", category: "other-facilities" },
+            { id: 185, name: "Paket Tur Edukasi", description: "Eksplorasi Museum Listrik dan Energi Baru dengan pemandu.", price: 750000, images: ["https://images.unsplash.com/photo-1528642474498-1af0c17fd8c3?q=80&w=800"], hoverVideo: "https://assets.mixkit.co/videos/preview/mixkit-a-group-of-friends-walking-on-a-busy-street-4027-large.mp4", category: "programs" },
+
+        ];
+
+        let currentFilterCategory = 'hotel';
+        let currentItemPrice = 0;
+        let checkinPicker, checkoutPicker;
+
+        const renderCatalog = (items) => {
+            const container = document.getElementById('roomSelectionContainer');
+            container.innerHTML = '';
+            items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-xl shadow-lg overflow-hidden flex flex-col fade-in-card card-item transition-all duration-300";
+                card.setAttribute('data-id', item.id);
+                const thumbnailsHtml = item.images.map((image, index) => `<img src="${image}" alt="${item.name} thumbnail ${index + 1}" class="thumbnail ${index === 0 ? 'active' : ''}" onclick="changeCardImage(this, ${item.id})">`).join('');
+                card.innerHTML = `
+                    <div class="relative w-full h-48 overflow-hidden">
+                        <img src="${item.images[0]}" alt="${item.name}" class="main-image-card w-full h-full object-cover transition-opacity duration-500">
+                        <video src="${item.hoverVideo}" muted loop playsinline class="card-video-preview w-full h-full object-cover"></video>
+                    </div>
+                    ${item.images.length > 1 ? `<div class="thumbnail-container">${thumbnailsHtml}</div>` : ''}
+                    <div class="p-5 flex-1 flex flex-col">
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">${item.name}</h3>
+                        <p class="text-gray-600 text-sm mb-4">${item.description}</p>
+                        <p class="text-2xl font-bold text-blue-600 mt-auto">Rp ${item.price.toLocaleString('id-ID')} / malam</p>
+                    </div>
+                    <div class="p-5 pt-0">
+                        <button class="add-to-cart-btn w-full bg-teal-600 text-white py-2.5 rounded-lg font-semibold hover:bg-teal-700 transition-colors" data-item-id="${item.id}">
+                            Lihat Detail & Pesan
+                        </button>
+                    </div>`;
+                container.appendChild(card);
+                const videoPreview = card.querySelector('.card-video-preview');
+                card.addEventListener('mouseenter', () => { videoPreview.play().catch(() => {}); });
+                card.addEventListener('mouseleave', () => { videoPreview.pause(); videoPreview.currentTime = 0; });
+            });
+        };
+
+        window.filterRooms = (category) => {
+            currentFilterCategory = category;
+            const titles = { 'all': 'Semua Penawaran', 'hotel': 'Penawaran Hotel', 'meeting-room': 'Ruang Rapat', 'other-facilities': 'Fasilitas Lainnya', 'programs': 'Program Spesial' };
+            document.getElementById('catalog-title').textContent = titles[category] || 'Semua Penawaran';
+            document.querySelectorAll('.sidebar-button').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`filter-${category}`).classList.add('active');
+            renderCatalog(catalogItems.filter(item => category === 'all' || item.category === category));
+        };
+        
+        const paymentPage = document.getElementById('payment-page');
+        const statusModal = document.getElementById('status-modal');
+        const qrisModal = document.getElementById('qris-modal');
+
+        const calculateTotal = () => {
+            const checkinDate = checkinPicker.selectedDates[0];
+            const checkoutDate = checkoutPicker.selectedDates[0];
+            let numberOfNights = 1;
+
+            if (checkinDate && checkoutDate) {
+                const diffTime = checkoutDate.getTime() - checkinDate.getTime();
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                numberOfNights = diffDays > 0 ? diffDays : 1;
+            }
+            return {
+                total: currentItemPrice * numberOfNights,
+                nights: numberOfNights
+            };
+        };
+        
+        const updatePriceDetails = () => {
+            const { total, nights } = calculateTotal();
+            const itemName = document.getElementById('order-name').textContent;
+
+            document.getElementById('price-item-name').textContent = `${itemName} (x${nights} malam)`;
+            document.getElementById('price-item-value').textContent = `Rp ${total.toLocaleString('id-ID')}`;
+            document.getElementById('price-total').textContent = `Rp ${total.toLocaleString('id-ID')}`;
+        };
+
+        const showPaymentPage = (itemId) => {
+            const selectedItem = catalogItems.find(item => item.id === itemId);
+            if (!selectedItem) return;
+
+            currentItemPrice = selectedItem.price;
+            document.getElementById('order-image').src = selectedItem.images[0];
+            document.getElementById('order-name').textContent = selectedItem.name;
+            document.getElementById('order-description').textContent = selectedItem.description;
+            updatePriceDetails();
+
+            document.body.style.overflow = 'hidden';
+            paymentPage.classList.remove('hidden');
+            setTimeout(() => paymentPage.classList.remove('opacity-0', 'translate-y-full'), 10);
+        };
+
+        const hidePaymentPage = () => {
+            paymentPage.classList.add('opacity-0', 'translate-y-full');
+            setTimeout(() => {
+                paymentPage.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+                document.getElementById('booking-form').reset();
+                checkinPicker.clear();
+                checkoutPicker.clear();
+                document.querySelectorAll('input[name="payment-option"]').forEach(radio => radio.checked = false);
+            }, 300);
+        };
+        
+        const showModal = (modalElement) => {
+            const modalContent = modalElement.querySelector('.transform');
+            modalElement.classList.remove('hidden');
+            setTimeout(() => modalContent.classList.remove('scale-95', 'opacity-0'), 10);
+        };
+
+        const hideModal = (modalElement) => {
+            const modalContent = modalElement.querySelector('.transform');
+            modalContent.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => modalElement.classList.add('hidden'), 300);
+        };
+
+        const showStatusModal = (isSuccess) => {
+             const icon = document.getElementById('status-icon');
+             const title = document.getElementById('status-title');
+             const message = document.getElementById('status-message');
+             if (isSuccess) {
+                 icon.innerHTML = `<i class="fas fa-check-circle text-6xl text-green-500"></i>`;
+                 title.textContent = "Pembayaran Berhasil!";
+                 message.textContent = "Pesanan Anda telah dikonfirmasi. E-ticket telah dikirim ke email Anda.";
+             } else {
+                 icon.innerHTML = `<i class="fas fa-times-circle text-6xl text-red-500"></i>`;
+                 title.textContent = "Pembayaran Gagal";
+                 message.textContent = "Silakan periksa kembali data Anda dan coba lagi.";
+             }
+             showModal(statusModal);
+        };
+
+        const showQrisModal = () => {
+            const { total } = calculateTotal();
+            const qrcodeContainer = document.getElementById('qrcode-container');
+            qrcodeContainer.innerHTML = ""; // Hapus QR code lama
+
+            // Membuat string untuk QR Code.
+            // Dalam aplikasi nyata, string ini akan didapat dari API payment gateway.
+            const qrString = `00020101021226540014ID.CO.DOMAIN011893600912345678901230215ID1234567890123455303360540${total.toString().length}${total}5802ID5913MERCHANT NAME6007JAKARTA6304E6E1`;
+
+            new QRCode(qrcodeContainer, {
+                text: qrString,
+                width: 256,
+                height: 256,
+                correctLevel: QRCode.CorrectLevel.H
+            });
+            
+            document.getElementById('qris-total-amount').textContent = `Rp ${total.toLocaleString('id-ID')}`;
+            showModal(qrisModal);
+        };
+
+        checkinPicker = flatpickr("#checkin-date", {
+            altInput: true, altFormat: "j F Y", dateFormat: "Y-m-d", minDate: "today",
+            onChange: (selectedDates) => {
+                const minCheckoutDate = new Date(selectedDates[0]);
+                minCheckoutDate.setDate(minCheckoutDate.getDate() + 1);
+                checkoutPicker.set('minDate', minCheckoutDate);
+                updatePriceDetails();
+            }
+        });
+
+        checkoutPicker = flatpickr("#checkout-date", {
+            altInput: true, altFormat: "j F Y", dateFormat: "Y-m-d",
+            onChange: () => updatePriceDetails()
+        });
+        
+        document.querySelectorAll('.payment-accordion-header').forEach(header => {
+            header.addEventListener('click', () => {
+                const currentlyActive = document.querySelector('.payment-accordion-header.active');
+                if (currentlyActive && currentlyActive !== header) currentlyActive.classList.remove('active');
+                header.classList.toggle('active');
+            });
+        });
+        
+        renderCatalog(catalogItems.filter(item => item.category === 'hotel'));
+        
+        document.getElementById('searchInput')?.addEventListener('input', () => {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const filteredItems = catalogItems.filter(item => (currentFilterCategory === 'all' || item.category === currentFilterCategory) && (item.name.toLowerCase().includes(searchTerm) || item.description.toLowerCase().includes(searchTerm)));
+            renderCatalog(filteredItems);
+        });
+        
+        document.addEventListener('click', (event) => {
+            if (event.target.classList.contains('add-to-cart-btn')) {
+                const itemId = parseInt(event.target.dataset.itemId);
+                showPaymentPage(itemId);
+            }
+        });
+
+        document.getElementById('back-to-catalog').addEventListener('click', () => hidePaymentPage());
+
+        document.getElementById('pay-now-btn').addEventListener('click', (e) => {
+            e.preventDefault();
+            const form = document.getElementById('booking-form');
+            const paymentMethod = document.querySelector('input[name="payment-option"]:checked');
+            const checkinDate = checkinPicker.selectedDates[0];
+            const checkoutDate = checkoutPicker.selectedDates[0];
+
+            if (!checkinDate || !checkoutDate) {
+                alert("Harap pilih tanggal check-in dan check-out.");
+            } else if (!form.checkValidity()) {
+                alert("Harap isi semua data pemesan.");
+            } else if (!paymentMethod) {
+                alert("Harap pilih metode pembayaran.");
+            } else {
+                if(paymentMethod.value === 'qris') {
+                    showQrisModal();
+                } else {
+                    // Logika untuk metode pembayaran lain (misal VA)
+                    showStatusModal(true);
+                    setTimeout(hidePaymentPage, 500);
+                }
+            }
+        });
+
+        document.getElementById('close-status-modal').addEventListener('click', () => hideModal(statusModal));
+        document.getElementById('cancel-qris-btn').addEventListener('click', () => hideModal(qrisModal));
+        document.getElementById('confirm-payment-btn').addEventListener('click', () => {
+            hideModal(qrisModal);
+            setTimeout(() => {
+                showStatusModal(true);
+                setTimeout(hidePaymentPage, 500);
+            }, 300);
+        });
+    });
+
+    function changeCardImage(thumbnail, itemId) {
+        const card = document.querySelector(`.card-item[data-id='${itemId}']`);
+        if (card) {
+            const mainImage = card.querySelector('.main-image-card');
+            mainImage.src = thumbnail.src;
+            card.querySelectorAll('.thumbnail').forEach(thumb => thumb.classList.remove('active'));
+            thumbnail.classList.add('active');
+        }
+    }
+    </script>
+</body>
+</html>
